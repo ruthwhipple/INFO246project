@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Info Search</title>
+  <style>
+    
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #FFE7C2;
+    }
+
+    h1 {
+        font-size: 50px;
+    }
+
+    .item1{
+        text-align: center;
+        grid-area: item1;
+        padding: 5px 10px;
+    }
+
+    .item2{
+        text-align: center;
+        grid-area: item2;
+        padding: 20px;
+    }
+
+    .top{
+        font: times;
+        background: #0047ab;
+        color: white;
+         display: grid;
+        grid-template-areas:
+            'item1 item2'
+    }
+
+    .box{
+        border:2px tan ridge;
+        background-color: white;
+        color: black;
+        padding: 10px;
+    }
+
+    .box input {
+      padding: 8px 12px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      width: 300px;
+    }
+    
+    .box button {
+      padding: 8px 20px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .box button:hover {
+      background-color: #0056b3;
+    }
+    
+   
+
+  </style>
+</head>
+<body>
+
+<div class="top"> 
+  <div class='item1'>
+    <h1>Book Info</h1>
+  </div>
+  <div class='item2'>
+    <br>
+    <form class='box'>
+      <br>
+      <label>Search  </label>
+      <input type="text" name="search" id="search" placeholder="Enter book or author name">
+      <button id="Submit" type="button">Search</button>
+      <br>
+    </form>
+    <br>
+  </div>
+</div>
+  
+<p id="searching"></p>
+
+<script>
+  document.getElementById("Submit").onclick = function(){
+    // Step 1: Get the search text from the input
+    let mysearch = document.getElementById("search").value;
+    
+    // Step 2: Replace spaces with + for the URL
+    let withplus = mysearch.replace(/ /g, "+");
+    
+    // Step 3: Create the API URL
+    let apisearch = "https://openlibrary.org/search.json?q=" + withplus;
+    
+    // Step 4: Show that we're searching
+    document.getElementById("searching").textContent = "Searching for: " + mysearch;
+    
+    // Step 5: FETCH the data from the API with User-Agent header
+    fetch(apisearch, {
+      headers: {
+        'User-Agent': 'BookInfo (ruth.whipple@sjsu.edu)'
+      }
+    })
+      .then(response => response.json())  // Convert the response to JSON
+      .then(data => {
+        console.log(data);  // Log to see the data structure
+        displayBooks(data);  // Pass the data to a function that displays it
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        document.getElementById("searching").textContent = "Error: Could not fetch data";
+      });
+  }
+  
+  // Function to display the books
+  function displayBooks(data) {
+    let html = "<h2>Results:</h2>";
+    
+    // Check if we got any results
+    if (data.docs.length === 0) {
+      html += "<p>No books found.</p>";
+    } else {
+      // Loop through each book and display it
+      data.docs.forEach(book => {
+        html += "<div style='background-color: white; border: 1px solid #ccc; padding: 10px; margin: 10px 0; display: grid; grid-template-areas: \"item3 item4 item5 item6 item7\"'>";
+        
+        html += "<div class='item3'>";
+        html += `<img src='https://covers.openlibrary.org/b/olid/${book.cover_edition_key}-M.jpg'>`;
+        html += "</div>";
+
+        html += "<div class='item4'>";
+        html += "<h3>" + (book.title || "No title") + "</h3>";
+        html += "<p><strong>Author:</strong> " + (book.author_name ? book.author_name.join(", ") : "Unknown") + "</p>";
+        html += "<p><strong>Year:</strong> " + (book.first_publish_year || "Unknown") + "</p>";
+        html += "</div>";
+
+        html += "<div class='item5'>";
+        //html += `<img src='./More_about_book.jpg'>`;
+        html += "</div>";
+
+        html += "<div class='item6'>";
+        if (book.has_fulltext){
+            html += `<a href="https://archive.org/details/${book.ia[0]}">
+            <img src='./Read_book.jpg' alt='View on Archive.org'></a>`;
+        } else {
+            html += "<p>Full Text Not Available</p>"
+        }
+        html += "</div>";
+
+        html += "<div class='item7'>";
+        //html += `<img src='./Learn_about_author.jpg'>`;
+        html += "</div>";
+
+        html += "</div>";
+      });
+    }
+    
+    document.getElementById("searching").innerHTML = html;
+  }
+</script>
+
+</body>
+</html>
